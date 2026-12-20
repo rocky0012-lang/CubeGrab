@@ -1,7 +1,7 @@
 import { Badge } from "@/components/base/badges/badges";
 import Image from "next/image";
-import { 
-  BadgeCheck, 
+import {
+  BadgeCheck,
   Sparkles
 } from "lucide-react";
 
@@ -24,10 +24,10 @@ export default function ListingGallery({
 
   return (
     <div className="w-full">
-      <div className="flex h-[550px] w-full gap-2 overflow-hidden rounded-xl">
-        
+      <div className="flex w-full flex-col gap-2 overflow-hidden rounded-xl lg:h-[550px] lg:flex-row">
+
         {/* COVER IMAGE — 100% width if single image, 75% width if side gallery exists */}
-        <div className={`relative overflow-hidden rounded-xl ${secondImage ? "w-3/4" : "w-full"}`}>
+        <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl lg:aspect-auto ${secondImage ? "lg:w-3/4" : "lg:w-full"}`}>
           <Image
             src={coverImage.imageUrl}
             alt="Listing cover"
@@ -57,9 +57,9 @@ export default function ListingGallery({
 
         {/* RIGHT SIDE GALLERY — Rendered conditionally only if a second image exists */}
         {secondImage && (
-          <div className="flex w-1/4 flex-col gap-2">
+          <div className="flex w-full flex-col gap-2 lg:w-1/4">
             {/* SECOND IMAGE */}
-            <div className="relative flex-1 overflow-hidden rounded-xl">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-xl lg:aspect-auto lg:flex-1">
               <Image
                 src={secondImage.imageUrl}
                 alt="Listing image"
@@ -68,7 +68,7 @@ export default function ListingGallery({
               />
             </div>
             {/* FOUR SMALL IMAGES */}
-            <div className="grid flex-1 grid-cols-2 gap-2">
+            <div className="grid aspect-square grid-cols-2 gap-2 lg:aspect-auto lg:flex-1">
               {extraImages.slice(0, 4).map((image, index) => {
                 const isLastVisibleImage = index === 3 && extraImages.length > 4;
                 return (

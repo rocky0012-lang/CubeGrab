@@ -1,8 +1,8 @@
 
 import TenantNotificationCard from "@/components/sections/tenant/tenantnotificationcard";
-import { 
-  Bell, 
-  Settings 
+import {
+  Bell,
+  Settings
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +41,9 @@ export default function MobileNotificationBell() {
           <Bell className="size-5 transition-transform group-hover:rotate-12" />
 
           {unreadCount > 0 && (
-            <span className="absolute right-1 top-1 flex h-3 min-w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-semibold text-white ring-2 ring-white animate-pulse-slow dark:ring-slate-900">
+            <span
+              aria-label="Open notifications"
+              className="absolute right-1 top-1 flex h-3 min-w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-semibold text-white ring-2 ring-white animate-pulse-slow dark:ring-slate-900">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}

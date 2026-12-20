@@ -5,6 +5,8 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { createClient } from "@/lib/supabase/server";
+import { deriveOwnedKey } from "@/lib/derive-owned-key";
+import { isSameOriginRequest } from "@/lib/is-same-origin-request";
 
 export const runtime = "nodejs";
 
@@ -13,7 +15,7 @@ export async function DELETE(request: Request) {
     // Protect against cross-origin requests.
     const origin = request.headers.get("origin");
 
-    if (origin && origin !== new URL(request.url).origin) {
+    if (origin && !isSameOriginRequest(request, origin)) {
       return NextResponse.json(
         { error: "Invalid request origin." },
         { status: 403 }
@@ -82,46 +84,21 @@ export async function DELETE(request: Request) {
       });
     }
 
-    // Derive the object key from the stored URL.
-    // Never accept an arbitrary R2 key from the browser.
-    let key: string;
-
-    try {
-      const publicBase = new URL(R2_PUBLIC_URL);
-      const storedUrl = new URL(photoUrl);
-      const basePath = publicBase.pathname.replace(/\/+$/, "");
-      const storedPath = storedUrl.pathname;
-
-      if (
-        storedUrl.origin !== publicBase.origin ||
-        !storedPath.startsWith(`${basePath}/`)
-      ) {
-        throw new Error("Photo URL is outside the configured public domain.");
-      }
-
-      key = decodeURIComponent(
-        storedPath.slice(basePath.length + 1)
-      );
-    } catch {
+    // Derive and validate the object key using the shared helper.
+    const key = deriveOwnedKey(
+      photoUrl,
+      R2_PUBLIC_URL,
+      user.id
+    );
+    if (!key) {
       return NextResponse.json(
-        { error: "The saved photo URL is invalid. Please contact support." },
+        {
+          error:
+            "The saved photo URL is invalid or does not match your account.",
+        },
         { status: 400 }
       );
     }
-
-    // Restrict deletion to this user's profile-photo object.
-    const safeKeyPattern = new RegExp(
-      `^profile-photos/${user.id}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`,
-      "i"
-    );
-
-    if (!safeKeyPattern.test(key)) {
-      return NextResponse.json(
-        { error: "The saved photo does not match your account." },
-        { status: 403 }
-      );
-    }
-
     // Clear the database URL first so the application stops displaying it.
     const { data: updatedProfile, error: updateError } = await supabase
       .from("users")

@@ -10,26 +10,20 @@ interface ListingDetailsPageProps {
 export default async function ListingDetailsPage({ params }: ListingDetailsPageProps) {
     const { id } = await params;
 
-    
+
     return (
         <main className="flex flex-col w-full h-full py-2 px-2 mt-0">
-            <BackButton 
-                href="/tenant/browse-listings" 
-                label="Back to Listings" 
-                className="h-12 w-42 shrink-0 gap-2 mt-2
-                  border border-slate-200 bg-white
-                  text-sm text-slate-900
-                  hover:bg-slate-200 hover:text-slate-900
-                  dark:border-slate-700 dark:bg-secondary
-                  dark:text-secondary-foreground
-                  dark:hover:bg-slate-800 dark:hover:text-white"
-            />
 
             {/* Listing images */}
-            <div className="mt-4">
+            <div className="relative mt-4">
+                <BackButton
+                    href="/tenant/browse-listings"
+                    label="Back to Listings"
+                    className="absolute left-3 top-3 z-30 size-12 shrink-0 justify-center gap-0 rounded-full border border-white/60 bg-black/50 px-0 py-0 text-white backdrop-blur-sm hover:bg-black/70 hover:text-white [&>span]:sr-only"
+                />
                 <ListingGallery
                     verified
-                    featured 
+                    featured
                     images={[
                         { imageUrl: "/images/listing1.jpg" },
                         { imageUrl: "/images/listing2.jpg" },
@@ -38,7 +32,7 @@ export default async function ListingDetailsPage({ params }: ListingDetailsPageP
                         { imageUrl: "/images/listing5.jpg" },
                         { imageUrl: "/images/listing6.jpg" },
                         { imageUrl: "/images/listing7.jpg" },
-                    ]} 
+                    ]}
                 />
             </div>
 
@@ -55,7 +49,7 @@ export default async function ListingDetailsPage({ params }: ListingDetailsPageP
 
             {/* Listing Details */}
             <ListingDetails
-                propertyName={["Modern Apartment in the City Center"]}
+                propertyName="Modern Apartment in the City Center"
                 amenities={[
                     "Wi-Fi",
                     "Parking",

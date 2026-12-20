@@ -2,12 +2,12 @@
 
 import Image from 'next/image'
 import { Badge } from "@/components/base/badges/badges";
-import { 
-  BadgeCheck, 
-  CheckCircle, 
-  CircleX, 
+import {
+  BadgeCheck,
+  CheckCircle,
+  CircleX,
   Mail,
-  Phone, 
+  Phone,
 } from 'lucide-react';
 import { useProfileContext } from "@/providers/profile-provider";
 import { Separator } from "@/components/ui/separator"
@@ -87,23 +87,23 @@ const TenantProfileOverview = () => {
 
               {/* Profile Picture */}
               <div className="size-23 mr-1 ml-1 shrink-0 overflow-hidden rounded-full bg-gray-400 dark:bg-gray-800 lg:size-48 lg:mt-1 mt-0">
-                <AvatarProfilePhoto 
-                  size="lg" 
-                  alt={profile?.full_name} 
+                <AvatarProfilePhoto
+                  size="lg"
+                  alt={profile?.full_name}
                   src={profile?.profile_photo_url ?? undefined}
                   className="size-full object-cover"
                 />
-              </div>            
+              </div>
 
               {/* Profile Information */}
               <div className="lg:mt-1 mt-0 flex w-full min-w-0 flex-col gap-1 pr-2">
                 <h1 className="text-md font-semibold text-gray-900 dark:text-white lg:text-3xl truncate">
                   {loading ? "Loading..." : profile?.full_name}
-                </h1>           
+                </h1>
 
                 <div className="flex flex-row items-center lg:gap-12 gap-2 flex-wrap">
                   <h3 className="lg:text-md text-sm text-gray-600 dark:text-gray-400">
-                    Tenant
+                    Guest
                   </h3>
                   {isIdentityVerified && (
                     <Badge
@@ -284,7 +284,7 @@ const TenantProfileOverview = () => {
                   {isIdentityVerified ? "Your identity has been verified." : "Your identity has not been verified."}
                 </p>
               </div>
-                
+
               {/* Phone Verification Sub-Module */}
               <div className="flex w-full pl-4 flex-col gap-2">
                 <div className="flex flex-row items-center justify-between gap-2 pr-4">
@@ -298,7 +298,7 @@ const TenantProfileOverview = () => {
                   {profile?.phone_number}
                 </p>
               </div>
-                
+
               {/* Email Verification Sub-Module */}
               <div className="flex w-full pl-4 pb-4 flex-col gap-2 pr-4">
                 <div className="flex flex-row items-center justify-between gap-2">
