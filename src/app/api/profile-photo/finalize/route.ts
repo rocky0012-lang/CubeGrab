@@ -6,6 +6,8 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { createClient } from "@/lib/supabase/server";
+import { deriveOwnedKey } from "@/lib/derive-owned-key";
+import { isSameOriginRequest } from "@/lib/is-same-origin-request";
 
 export const runtime = "nodejs";
 
@@ -58,11 +60,12 @@ export async function POST(request: Request) {
   let r2: S3Client | undefined;
   let bucket: string | undefined;
   let key: string | undefined;
+  let profilePhotoSaved = false;
 
   try {
     const origin = request.headers.get("origin");
 
-    if (origin && origin !== new URL(request.url).origin) {
+    if (origin && !isSameOriginRequest(request, origin)) {
       return NextResponse.json(
         { error: "Invalid request origin." },
         { status: 403 }
@@ -204,6 +207,27 @@ export async function POST(request: Request) {
       .join("/");
     const publicUrl = `${baseUrl}/${encodedKey}`;
 
+    // Capture the previous photo URL before updating the database.
+    const { data: previous, error: previousError } = await supabase
+      .from("users")
+      .select("profile_photo_url")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (previousError) {
+      console.error(
+        "Failed to retrieve previous profile photo:",
+        previousError
+      );
+
+      // Do not delete the new upload because we cannot safely
+      // determine which previous photo should be retained.
+      return NextResponse.json(
+        { error: "Could not verify your existing profile photo." },
+        { status: 500 }
+      );
+    }
+
     // This uses the user's session and is subject to Supabase RLS.
     const { data, error: updateError } = await supabase
       .from("users")
@@ -233,22 +257,29 @@ export async function POST(request: Request) {
       );
     }
 
-    const {data: previous } = await supabase
-    .from("users")
-    .select("profile_photo_url")
-    .eq("id", user.id)
-    .maybeSingle();
+    profilePhotoSaved = true;
 
     const oldKey = previous?.profile_photo_url
-      ? deriveOwnedKey(previous.profile_photo_url, R2_PUBLIC_URL, user.id) // shared helper with remove route
+      ? deriveOwnedKey(
+          previous.profile_photo_url,
+          R2_PUBLIC_URL,
+          user.id
+        )
       : null;
+
     if (oldKey && oldKey !== key) {
       try {
         await r2.send(
-          new DeleteObjectCommand({ Bucket: bucket, Key: oldKey})
-      );
-    } catch (cleanupError) {
-      console.error("Failed to delete previous profile photo:", cleanupError);
+          new DeleteObjectCommand({
+            Bucket: bucket,
+            Key: oldKey,
+          })
+        );
+      } catch (cleanupError) {
+        console.error(
+          "Failed to delete previous profile photo:",
+          cleanupError
+        );
       }
     }
 
@@ -265,7 +296,7 @@ export async function POST(request: Request) {
     console.error("Profile-photo finalization failed:", error);
 
     // Clean up only the new upload if finalization fails.
-    if (r2 && bucket && key) {
+    if (r2 && bucket && key && !profilePhotoSaved) {
       try {
         await r2.send(
           new DeleteObjectCommand({

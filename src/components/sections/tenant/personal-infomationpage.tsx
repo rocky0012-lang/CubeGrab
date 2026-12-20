@@ -54,6 +54,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import Image from 'next/image';
 import Preferences from './preferences';
+import VisibilityPrivacy from './visibility-privacy';
 
 const profileUpdateSchema = z.object({
   full_name: z.string().trim().min(1, "Full name is required."),
@@ -152,7 +153,7 @@ const recentRatings: Ratings[] = [
 const PersonalInfoSubNav = [
   { id: "personal-info", label: "Personal Information" },
   { id: "preferences", label: "Preferences" },
-  { id: "security", label: "Security" },
+  { id: "visibility & privacy", label: "Visibility & Privacy" },
 ];
 
 const genderOptions = [
@@ -509,13 +510,13 @@ export default function PersonalInformationPage() {
   }
 
   return (
-    <main className="mt-0 flex h-full w-full flex-col overflow-x-hidden px-1 py-1 sm:px-4">
+    <main className="mt-0 flex h-full w-full flex-col lg:px-0 lg:py-0 px-0">
       <h1 className="mb-2 text-xl font-semibold text-gray-900 dark:text-white lg:text-2xl">Personal Information</h1>
       <p className="text-gray-700 dark:text-gray-300">
-          Manage your personal details and preferences.
+        Manage your personal details and preferences.
       </p>
       <div className="mt-4 flex w-full flex-row gap-4">
-        <div className="w-110 rounded-lg border-3 dark:border-gray-800 border-gray-200 bg-white p-2 shadow-md dark:border-gray-700 dark:bg-blue-900/10">
+        <div className="w-100 rounded-lg border-3 overflow-hidden mb-5 dark:border-gray-800 border-gray-200 bg-white p-2 shadow-md dark:border-gray-700 dark:bg-blue-900/10">
           <div className="flex items-start justify-between gap-2">
             <AvatarProfilePhoto
               size="lg"
@@ -611,7 +612,7 @@ export default function PersonalInformationPage() {
               {loading || isLoadingTenantProfile ? "Loading..." : tenantProfile?.preferredLocations?.join(", ") ?? "No preferred locations available."}
             </p>
           </div>
-          
+
           {/* Property Types */}
           <div className="mt-4 w-full rounded-lg border-2 border-gray-300 dark:border-blue-900 bg-gray-300 dark:bg-blue-800/30 p-4">
             <div className="flex items-center justify-between">
@@ -630,7 +631,7 @@ export default function PersonalInformationPage() {
               {loading || isLoadingTenantProfile ? "Loading..." : tenantProfile?.propertyTypes?.join(", ") ?? "No property types selected."}
             </p>
           </div>
-          
+
           {/* Budget Range */}
           <div className="mt-4 w-full rounded-lg border-2 border-gray-300 dark:border-blue-900 bg-gray-300 dark:bg-blue-800/30 p-4">
             <div className="flex items-center justify-between">
@@ -649,7 +650,7 @@ export default function PersonalInformationPage() {
               {loading || isLoadingTenantProfile ? "Loading..." : tenantProfile?.budgetRange ?? "No budget range specified."}
             </p>
           </div>
-          
+
           {/* Move-in Date */}
           <div className="mt-4 w-full rounded-lg border-2 border-gray-300 dark:border-blue-900 bg-gray-300 dark:bg-blue-800/30 p-4">
             <div className="flex items-center justify-between">
@@ -688,7 +689,7 @@ export default function PersonalInformationPage() {
             ))}
           </div>
 
-          <div className="mt-2 flex w-full flex-col gap-4">
+          <div className="flex w-full flex-col gap-4">
             {/* Form for updating personal information */}
             <form
               onSubmit={handleSubmit(onSubmit, () => {
@@ -700,10 +701,16 @@ export default function PersonalInformationPage() {
               className="w-full"
             >
               {activeSubNav === "personal-info" && (
-                <div className="flex flex-row w-full gap-4">
+                <>
+                <div className="mt-2 flex w-full flex-col justify-center gap-1">
+                  <h2 className="text-xl font-bold">Personal Information</h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Update your personal details here.
+                  </p>
+                </div>
+                <div className="flex mt-2 flex-row w-full gap-4">
                   <div className="flex flex-col w-1/2 gap-4">
                     <Field className="w-full">
-                      <FieldLabel className="text-lg">Profile Photo</FieldLabel>
                       <FieldContent>
                         <div className="flex w-full items-center justify-center gap-4 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
                           {/* Left: Existing avatar or selected-image preview */}
@@ -1115,11 +1122,18 @@ export default function PersonalInformationPage() {
                     </div>
                   </div>
                 </div>
+                </>
               )}
             </form>
 
+            {/* Display Preferences settings when the corresponding sub-navigation is active */}
             {activeSubNav === "preferences" && (
               <Preferences />
+            )}
+
+            {/* Display Visibility & Privacy settings when the corresponding sub-navigation is active */}
+            {activeSubNav === "visibility & privacy" && (
+              <VisibilityPrivacy />
             )}
           </div>
         </div>

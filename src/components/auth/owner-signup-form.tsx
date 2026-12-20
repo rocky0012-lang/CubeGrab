@@ -70,7 +70,7 @@ export function OwnerSignupForm() {
 
   useEffect(() => {
       if (!formSuccess) return;
-      
+
 
       const { data: { subscription },
       } = supabase.auth.onAuthStateChange((event) => {
@@ -109,10 +109,10 @@ export function OwnerSignupForm() {
       setValue('phoneNumber', value ?? "", { shouldValidate: true, });
 
       const country = getPhoneCountry(value, countryList);
-      
+
         // Clear out fields if phone input is emptied out completely
-        setValue('country.code', "", { shouldValidate: true, });
-        setValue('country.name', "", { shouldValidate: true, });
+        setValue('country.code', country.code, { shouldValidate: true, });
+        setValue('country.name', country.name, { shouldValidate: true, });
       };
 
   const termsValue = watch("terms")
@@ -125,7 +125,7 @@ export function OwnerSignupForm() {
         data.email,
         data.phoneNumber
       );
-    
+
       if (!validation.canCreateAccount) {
         setFormError(
           "Unable to create your account. Please review your information or sign in if you already have an account."
@@ -156,7 +156,7 @@ export function OwnerSignupForm() {
           },
         },
       })
-    
+
     if (error) {
       setFormError(error.message)
       return
@@ -168,7 +168,7 @@ export function OwnerSignupForm() {
   if (formSuccess) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center py-8 px-4">
-        <CubeGrabLogo 
+        <CubeGrabLogo
           width={150}
           height={150}
         />
@@ -189,7 +189,7 @@ export function OwnerSignupForm() {
               <p className="text-sm text-muted-foreground">
                 We've sent a verification link to your email address.
               </p>
-              
+
               <p className="text-sm text-muted-foreground">
                 After verifying your email, you'll be automatically signed in and redirected
                 to complete your identity verification.
@@ -221,7 +221,7 @@ export function OwnerSignupForm() {
         <BackButton href="/" />
       </div>
       <div className="text-center mb-8 mt-0">
-        <CubeGrabLogo 
+        <CubeGrabLogo
           width={208}
           height={208}
         />

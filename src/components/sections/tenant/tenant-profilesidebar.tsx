@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react'
 
-import {  
-  LayoutDashboard, 
+import {
+  LayoutDashboard,
   CreditCard,
   BadgeCheck,
   Bell,
@@ -40,16 +40,16 @@ export default function TenantProfileSidebar() {
     const toggleSidebar = () => {
         setIsSidebarOpen((preState: boolean) => !preState)
     };
-    
+
   return (
     <aside
   className={`sticky top-0 h-screen shrink-0 hidden md:flex flex-col text-white border rounded-xl p-4 transition-all duration-300 ease-in-out ${
-    isSidebarOpen ? "w-80 md:w-86" : "w-0 md:w-16"
+    isSidebarOpen ? "w-64 md:w-79" : "w-0 md:w-16"
   }`} //border-blue-600
 >
 
       <div className="flex justify-between items-center">
-          
+
           {/* Chevron Controller: Placed at the top right of the header section */}
           <button
             onClick={toggleSidebar}
@@ -66,13 +66,13 @@ export default function TenantProfileSidebar() {
 
       <nav className="flex flex-col gap-1 w-full">
           {primaryLinks.map((link) => (
-            <TenantSidebarNavItem 
-              key={link.to} 
-              to={link.to} 
-              icon={link.icon} 
-              label={link.label} 
+            <TenantSidebarNavItem
+              key={link.to}
+              to={link.to}
+              icon={link.icon}
+              label={link.label}
               tooltip={link.tooltip}
-              isOpen={isSidebarOpen} 
+              isOpen={isSidebarOpen}
               badgeCount={link.badgeCount} // Passing down the notification number
             />
           ))}

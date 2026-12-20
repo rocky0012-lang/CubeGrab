@@ -11,6 +11,11 @@ import {
   X,
   ShieldAlert,
   SendHorizontal,
+  Phone,
+  Globe,
+  Mail,
+  MapPin,
+  MoreHorizontal,
 } from "lucide-react";
 
 import { useRouter, useSearchParams } from "next/navigation";
@@ -18,6 +23,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Input } from "@/components/base/input/input";
 import { Button } from "@/components/ui/button"
+import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import {
   Empty,
   EmptyContent,
@@ -32,6 +38,31 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert"
+
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+import { AvatarProfilePhoto } from "@/components/base/avatar/avatar-profile-photo";
+import { useProfileContext } from "@/providers/profile-provider";
+import Image from "next/image";
 
 type Message = {
   id: string;
@@ -79,7 +110,7 @@ const conversations: Conversation[] = [
         time: "10:20 AM",
         sender: "me",
       },
-      
+
       {
         id: "9",
         text: "That would be great! Could you send me more photos and the exact location?",
@@ -274,6 +305,18 @@ export default function MessagePage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showReminder, setShowReminder] = useState(true);
+  const [showRetentionNotice, setShowRetentionNotice] = useState(true);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const { profile, loading } = useProfileContext();
+
+  const socialLinks = [
+    { name: "Instagram", icon: "/images/social/instagram.svg", url: "https://www.instagram.com/yourprofile" },
+    { name: "Facebook", icon: "/images/social/facebook.svg", url: "https://www.facebook.com/yourprofile" },
+    { name: "X", icon: "/images/social/x.svg", url: "https://www.twitter.com/yourprofile" },
+    { name: "LinkedIn", icon: "/images/social/linkedin.jpg", url: "https://www.linkedin.com/in/yourprofile" },
+    { name: "TikTok", icon: "/images/social/tiktok.svg", url: "https://www.tiktok.com/@yourprofile" },
+    { name: "YouTube", icon: "/images/social/youtube.svg", url: "https://www.youtube.com/@yourprofile" },
+  ]
 
   const selectedConversation =
     conversations.find(
@@ -296,27 +339,10 @@ export default function MessagePage() {
     router.push("/tenant/messages");
   };
 
-  /*
-   * The height is deliberately controlled here rather than in the
-   * global TenantLayout.
-   *
-   * Mobile list:
-   *   main has top 6px + bottom 80px
-   *
-   * Mobile chat:
-   *   main has top 6px + no bottom padding
-   *
-   * md:
-   *   main has 20px top + 20px bottom
-   *
-   * lg:
-   *   main has 20px top + 20px bottom
-   *   TenantNavbar = 60px
-   *   navbar margin-bottom = 16px
-   */
-  const mobileHeight = showChat
-    ? "h-[calc(100dvh-6px)]"
-    : "h-[calc(100dvh-86px)]";
+  /* The list view reserves room for navigation; an open chat fills its parent. */
+  const panelSizing = showChat
+    ? "flex-1"
+    : "h-[calc(100dvh-54px)] shrink-0 md:h-[calc(100dvh-40px)] lg:h-[calc(100dvh-116px)]";
 
 return (
   <div
@@ -326,11 +352,8 @@ return (
       min-h-0
       min-w-0
       w-full
-      shrink-0
       overflow-hidden
-      ${showChat ? "h-[calc(100dvh-6px)]" : "h-[calc(100dvh-86px)]"}
-      md:h-[calc(100dvh-40px)]
-      lg:h-[calc(100dvh-116px)]
+      ${panelSizing}
     `}
   >
     {/* =========================================================
@@ -372,8 +395,8 @@ return (
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               className="h-10 md:h-12 w-full rounded-2xl border-2 pl-11 pr-4 text-md text-gray-900 outline-none
-                          placeholder:text-gray-400 focus:border-blue-500 focus:ring-blue-500 
-                          bg-transparent dark:border-gray-700 dark:text-gray-200 dark:placeholder:text-gray-500 
+                          placeholder:text-gray-400 focus:border-blue-500 focus:ring-blue-500
+                          bg-transparent dark:border-gray-700 dark:text-gray-200 dark:placeholder:text-gray-500
                           dark:focus:border-blue-500 dark:focus:ring-blue-500 transition-colors duration-150"
               placeholder="Search conversations..."
           />
@@ -381,96 +404,179 @@ return (
       </div>
 
       {/* Conversation cards */}
-      <div className="slim-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        {filteredConversations.map((conversation) => (
-          <button
-            key={conversation.id}
-            type="button"
-            onClick={() =>
-              handleConversationClick(conversation)
-            }
-            className={`
-              flex
-              w-full
-              items-center
-              gap-3
-              border-b
-              border-gray-100
-              px-4
-              py-4
-              text-left
-              transition-colors
-              dark:border-gray-800
-              ${
-                conversation.id === chatId
-                  ? "bg-blue-50 dark:bg-blue-500/10"
-                  : "hover:bg-gray-50 dark:hover:bg-gray-900"
-              }
-            `}
-          >
-            {/* Keep your Avatar component */}
-            <Avatar
-              status="online"
-              size="md"
-              alt={conversation.name}
-              src={
-                conversation.avatar ||
-                "/images/avatarnone1.png"
-              }
-            />
+      <div className="slim-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain hover:scrollbar-thumb-gray-300 dark:hover:scrollbar-thumb-gray-700">
+        {filteredConversations.map((conversation) => {
+          const isActive = conversation.id === chatId;
+          return (
+            <div
+              key={conversation.id}
+              className={`
+                group
+                relative
+                overflow-hidden
+                flex
+                w-full
+                items-center
+                gap-3
+                border-b
+                border-gray-200/70
+                px-4
+                py-4
+                transition-all
+                duration-300
+                ease-out
+                dark:border-white/10
+                ${
+                  isActive
+                    ? "bg-blue-200 backdrop-blur-xl border-white shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08),inset_0_1px_1px_0_rgba(255,255,255,0.9)] dark:bg-white/15 dark:backdrop-blur-xl dark:border-white/25 dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.35)]"
+                    : "hover:bg-blue-100 hover:backdrop-blur-xl hover:border-white/90 hover:shadow-[0_8px_28px_-4px_rgba(15,23,42,0.08),inset_0_1.5px_1px_0_rgba(255,255,255,0.95)] dark:hover:bg-white/[0.08] dark:hover:backdrop-blur-xl dark:hover:border-white/25 dark:hover:shadow-[0_8px_32px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.4)] hover:cursor-pointer"
+                }
+              `}
+            >
+              {/* Watery light sheen sweep on hover (works in both light and dark modes) */}
+              <span
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  inset-0
+                  -translate-x-full
+                  bg-gradient-to-r
+                  from-transparent
+                  via-white/75
+                  to-transparent
+                  transition-transform
+                  duration-700
+                  ease-in-out
+                  group-hover:translate-x-full
+                  dark:via-white/[0.12]
+                "
+              />
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
-                  {conversation.name}
-                </p>
-
-                <span className="shrink-0 text-[11px] text-gray-400">
-                  {conversation.time}
-                </span>
-              </div>
-
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-                  {conversation.lastMessage}
-                </p>
-
-                {conversation.unread > 0 && (
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-gold)] text-[10px] font-semibold text-white">
-                    {conversation.unread}
-                  </span>
-                )}
-              </div>
-            </div>
-          </button>
-        ))}
-      </div>
-
-      <div className="relative shrink-0 md:hidden">
-        <div className="absolute bottom-3 left-0 right-0 z-20 flex justify-center px-3">
-          <Alert className="flex flex-row w-full shadow-md">
-            <AlertDescription className="flex items-center gap-2">
-              <ShieldAlert className="size-5 shrink-0" />
-
-              <p className="flex flex-col text-sm">
-                We automatically delete messages after 30 days
-                to protect your privacy and retention policies.
-              </p>
-            </AlertDescription>
-            {/* <AlertAction>
-              <Button
+              {/* Conversation selection */}
+              <button
                 type="button"
-                variant="outline"
-                size="icon"
-                className="size-7"
-                onClick={() => setShowReminder(false)}
+                onClick={() => handleConversationClick(conversation)}
+                aria-current={isActive ? "true" : undefined}
+                className="relative z-10 flex min-w-0 flex-1 items-center gap-3 text-left"
               >
-                <X className="size-4" />
-              </Button>
-            </AlertAction>*/}
-          </Alert>
-        </div>
+                {/* Avatar */}
+                <Avatar
+                  status="online"
+                  size="md"
+                  alt={conversation.name}
+                  src={conversation.avatar || "/images/avatarnone1.png"}
+                />
+
+                {/* Conversation details */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+                      {conversation.name}
+                    </p>
+
+                    <span className="shrink-0 text-[11px] text-gray-400">
+                      {conversation.time}
+                    </span>
+                  </div>
+
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                      {conversation.lastMessage}
+                    </p>
+
+                    {conversation.unread > 0 && (
+                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-gold)] text-[10px] font-semibold text-white">
+                        {conversation.unread}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+
+              {/* Conversation options */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Options for ${conversation.name}`}
+                    className="
+                      absolute
+                      right-3
+                      top-1/2
+                      z-50
+                      -translate-y-1/2
+                      size-8
+                      rounded-full
+                      opacity-0
+                      invisible
+                      pointer-events-none
+                      transition-all
+                      duration-200
+                      group-hover:visible
+                      group-hover:opacity-100
+                      group-hover:pointer-events-auto
+                      focus-visible:visible
+                      focus-visible:opacity-100
+                      focus-visible:pointer-events-auto
+                      hover:bg-white/80
+                      hover:shadow-sm
+                      hover:backdrop-blur-md
+                      dark:hover:bg-white/20
+                      dark:hover:backdrop-blur-md
+                    "
+                  >
+                    <MoreHorizontal className="size-5 text-gray-500 dark:text-gray-300" />
+                  </Button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuItem>Mute conversation</DropdownMenuItem>
+
+                  <DropdownMenuItem>Archive conversation</DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+
+                  <DropdownMenuItem className="text-red-500 focus:text-red-500">
+                    Delete chat
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          );
+        })}
       </div>
+
+      {showRetentionNotice && (
+        <div className="relative shrink-0 md:hidden">
+          <div className="absolute bottom-3 left-0 right-0 z-20 flex justify-center px-3">
+            <Alert className="flex w-full flex-row shadow-md">
+              <AlertDescription className="flex items-center gap-2">
+                <ShieldAlert className="size-5 shrink-0" />
+
+                <p className="flex flex-col text-sm">
+                  We automatically delete messages after 30 days
+                  to protect your privacy and retention policies.
+                </p>
+              </AlertDescription>
+              <AlertAction>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="Close message retention notice"
+                  className="size-10"
+                  onClick={() => setShowRetentionNotice(false)}
+                >
+                  <X className="size-4" />
+                </Button>
+              </AlertAction>
+            </Alert>
+          </div>
+        </div>
+      )}
     </div>
 
     {/* =========================================================
@@ -505,7 +611,7 @@ return (
                 className="rounded-md p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 lg:hidden">
                 <ArrowLeft className="size-5" />
               </button>
-          
+
               {/* Existing Avatar */}
               <Avatar
                 status="online"
@@ -521,22 +627,157 @@ return (
                 <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
                   {selectedConversation?.name}
                 </p>
-              
+
                 <p className="truncate text-xs text-gray-500 dark:text-gray-400">
                   {selectedConversation?.description}
                 </p>
               </div>
             </div>
-              
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0"
-            >
-              <MoreVertical className="size-5" />
-            </Button>
+
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <MoreVertical className="size-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  className="w-46"
+                  align="end"
+                  forceMount
+                >
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      className="text-lg"
+                      onSelect={() => setSheetOpen(true)}
+                    >
+                      Profile
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem className="text-lg">
+                      Block
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem className="text-lg">
+                      Report
+                    </DropdownMenuItem>
+
+                    <DropdownMenuSeparator />
+
+                    <DropdownMenuItem className="text-xl text-red-500 hover:bg-red-100 dark:hover:bg-red-900">
+                      Delete chat
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <SheetContent>
+                <SheetHeader className="rounded-b-lg bg-gray-400 dark:bg-black border-gray-200 dark:border-gray-800 h-12">
+                  <SheetTitle className="text-xl font-semibold">Profile</SheetTitle>
+                </SheetHeader>
+                <div className="flex flex-col w-full no-scrollbar overflow-y-auto px-2 gap-4">
+                  {/* Centered Avatar */}
+                  <div className="flex size-23 items-center justify-center self-center shrink-0 overflow-hidden rounded-full bg-gray-400 dark:bg-gray-800 lg:size-48 lg:mt-1 mt-0">
+                    <AvatarProfilePhoto
+                      size="lg"
+                      alt={profile?.full_name}
+                      src={profile?.profile_photo_url ?? undefined}
+                      status="online"
+                      className="size-full object-cover"
+                    />
+                  </div>
+
+                  <div className="flex flex-col p-3 justify-center gap-4">
+                      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-500">
+                        NAME
+                      </h2>
+                      <p className="text-md text-gray-500 dark:text-white">
+                        {profile?.full_name}
+                      </p>
+
+                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-500">
+                      ABOUT
+                    </h2>
+                    <p className="text-md text-gray-500 dark:text-white">
+                      Your host is here to make your stay comfortable and enjoyable. Feel free to reach out if you need any assistance or have questions about the property.
+                    </p>
+
+                    {/* CONTACT INFO */}
+                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-500">
+                      CONTACT INFO
+                    </h2>
+                    <div className="flex flex-col rounded-2xl">
+                      <div className="flex gap-3 py-2 items-center">
+                        <div className="flex shrink-0 size-10 items-center justify-center dark:bg-gray-500 rounded-xl">
+                          <Phone size={24} />
+                        </div>
+                        <p className="text-md truncate text-gray-500 dark:text-white">
+                          {profile?.phone_number}
+                        </p>
+                      </div>
+                      <div className="flex gap-2 py-2 items-center">
+                        <div className="flex size-10 shrink-0 items-center justify-center dark:bg-gray-500 rounded-xl">
+                          <Mail size={24} />
+                        </div>
+                        <p className="text-md truncate text-gray-500 dark:text-white">
+                          {profile?.email}
+                        </p>
+                      </div>
+                      <div className="flex gap-2 py-2 items-center">
+                        <div className="flex shrink-0 size-10 items-center justify-center dark:bg-gray-500 rounded-xl">
+                          <Globe size={24} />
+                        </div>
+                        <p className="text-md truncate text-gray-500 dark:text-white">
+                          netcareflowyjgfgdtrdfdgjjrfgfhgfrygdhdyfdd.com
+                          {/* {profile?.website} */}
+                        </p>
+                      </div>
+                      <div className="flex gap-2 py-2 items-center">
+                        <div className="flex shrink-0 size-10 items-center justify-center dark:bg-gray-500 rounded-xl">
+                          <MapPin size={24} />
+                        </div>
+                        <p className="text-lg truncate text-gray-500 dark:text-white">
+                          {/* {profile?.address} */}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Social Media Links */}
+                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-500">
+                      SOCIAL LINKS
+                    </h2>
+                      {/* Add social media icons and links here */}
+                    <div className="flex flex-wrap items-center gap-3">
+                      {socialLinks
+                        .filter((social) => social.url)
+                        .map((social) => (
+                            <Tooltip key={social.name} title={social.name} placement="bottom">
+                              <TooltipTrigger asChild>
+                                <a
+                                  href={social.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={social.name}
+                                  className="flex size-11 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 hover:scale-105 transition-all duration-200"
+                                >
+                                  <Image
+                                    src={social.icon}
+                                    alt=""
+                                    width={21}
+                                    height={21}
+                                  />
+                                </a>
+                              </TooltipTrigger>
+                            </Tooltip>
+                        ))}
+                    </div>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
-              
+
           {/* =======================================================
               MESSAGE AREA
           ======================================================== */}
@@ -578,7 +819,7 @@ return (
                 </Alert>
               </div>
             )}
-         
+
            {/* Scrollable messages */}
            <div
              className="
@@ -593,16 +834,16 @@ return (
              "
            >
              <div className="mx-auto flex max-w-3xl flex-col gap-4">
-               
+
                <div className="flex justify-center">
                  <span className="rounded-full bg-gray-100 px-3 py-1 text-[11px] text-gray-500 dark:bg-gray-900 dark:text-gray-400">
                    Today
                  </span>
                </div>
-         
+
                {selectedConversation?.messages.map((message) => {
                  const isMine = message.sender === "me";
-         
+
                  return (
                    <div
                      key={message.id}
@@ -621,7 +862,7 @@ return (
                          }
                        />
                      )}
-         
+
                      <div className="max-w-[80%] md:max-w-[70%]">
                        <div
                          className={`
@@ -639,7 +880,7 @@ return (
                        >
                          {message.text}
                        </div>
-         
+
                        <p
                          className={`
                            mt-1
@@ -657,7 +898,7 @@ return (
              </div>
            </div>
          </div>
-            
+
           {/* =======================================================
               COMPOSER
           ======================================================== */}
@@ -696,9 +937,16 @@ return (
           <div className="flex h-full w-full items-center justify-center">
             <Empty className="flex items-center justify-center">
               <EmptyHeader>
-                <EmptyTitle>Select a Conversation</EmptyTitle>
+                <EmptyTitle>
+                  {searchQuery.trim()
+                    ? "No Conversations Found"
+                    : "Select a Conversation"}
+                </EmptyTitle>
+
                 <EmptyDescription className="max-w-xs text-pretty">
-                  Choose a conversation from the sidebar to start messaging.
+                  {searchQuery.trim()
+                    ? `No conversations match "${searchQuery.trim()}". Try a different search term.`
+                    : "Choose a conversation from the sidebar to start messaging."}
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent className="flex flex-row items-center justify-center gap-2">

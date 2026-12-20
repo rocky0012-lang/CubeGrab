@@ -70,13 +70,13 @@ export default function Preferences() {
   }
 
   return (
-    <div className="mt-0 flex h-full w-full flex-col justify-center">
+    <div className="flex h-full w-full flex-col justify-center">
       <h2 className="text-xl font-bold">Preferences</h2>
       <p className="text-sm text-gray-500 dark:text-gray-400">
         Tell us what you are looking for so we can show you the best options.
       </p>
 
-      <div className="mt-4 flex w-full items-center gap-4">
+      <div className="mt-2 flex w-full h-full items-start gap-4">
         <div className="flex w-1/2 flex-col gap-2">
           <div className="flex w-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors duration-150 dark:border-slate-800 dark:bg-slate-950 sm:p-5">
             <div className="flex w-full flex-row items-start gap-3.5">
@@ -104,11 +104,11 @@ export default function Preferences() {
           <div className="flex w-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors duration-150 dark:border-slate-800 dark:bg-slate-950 sm:p-5">
             <div className="flex flex-row items-start gap-3.5">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
-                <Image 
-                  src="/images/budget-icon.png" 
-                  alt="Budget Icon" 
-                  width={22} 
-                  height={22} 
+                <Image
+                  src="/images/budget-icon.png"
+                  alt="Budget Icon"
+                  width={22}
+                  height={22}
                 />
               </div>
               <div className="flex min-w-0 flex-col justify-center pt-0.5">
@@ -165,11 +165,11 @@ export default function Preferences() {
           <div className="flex w-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors duration-150 dark:border-slate-800 dark:bg-slate-950 sm:p-5">
             <div className="flex w-full flex-row items-start gap-3.5">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
-                <Image 
-                  src="/images/billboard-house-icon.png" 
-                  alt="Budget Icon" 
-                  width={22} 
-                  height={22} 
+                <Image
+                  src="/images/billboard-house-icon.png"
+                  alt="Budget Icon"
+                  width={22}
+                  height={22}
                 />
               </div>
               <div className="flex min-w-0 flex-col justify-center pt-0.5">
